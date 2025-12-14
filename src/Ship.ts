@@ -254,6 +254,11 @@ export class Ship {
             targetSpeed = this.baseSpeed * this.brakeMultiplier;
         }
 
+        // Scale speed with ship size - bigger = faster!
+        // Use sqrt for balanced progression (2x size ≈ 1.4x speed, 4x size ≈ 2x speed)
+        const scaleMultiplier = Math.sqrt(this.mesh.scale.x);
+        targetSpeed *= scaleMultiplier;
+
         // Update energy display to show boost availability
         // 100 = ready, 0 = on cooldown
         if (this.state.boosting) {
@@ -345,5 +350,28 @@ export class Ship {
         const backward = new THREE.Vector3(0, 0, 1);
         backward.applyQuaternion(this.mesh.quaternion);
         return backward;
+    }
+
+    /**
+     * Grow the ship (snake mechanic)
+     */
+    public grow(amount: number = 0.1): void {
+        const currentScale = this.mesh.scale.x;
+        const newScale = currentScale + amount;
+        this.mesh.scale.setScalar(newScale);
+    }
+
+    /**
+     * Get current ship scale for collision detection
+     */
+    public getScale(): number {
+        return this.mesh.scale.x;
+    }
+
+    /**
+     * Reset scale on game restart
+     */
+    public resetScale(): void {
+        this.mesh.scale.setScalar(1);
     }
 }

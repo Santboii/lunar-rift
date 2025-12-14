@@ -29,7 +29,7 @@ export class GestureControls {
     private centerX = 0.5;
     private centerY = 0.5;
     private sensitivity = 3.0;
-    private deadzone = 0.05;
+    private deadzone = 0.25;  // Large deadzone for easier straight flight
     private smoothing = 0.15;
     private activeZoneRadius = 0.4;  // Larger zone for easier control
     private handInZone = false;
@@ -232,6 +232,16 @@ export class GestureControls {
             this.canvasCtx.fillStyle = 'rgba(0, 255, 255, 0.9)';
             this.canvasCtx.fill();
         }
+
+        // Draw deadzone indicator (inner circle)
+        const deadzoneRadius = this.deadzone * Math.min(w, h) * this.sensitivity;
+        this.canvasCtx.beginPath();
+        this.canvasCtx.arc(cx, cy, deadzoneRadius, 0, 2 * Math.PI);
+        this.canvasCtx.strokeStyle = 'rgba(255, 255, 100, 0.4)';
+        this.canvasCtx.lineWidth = 2;
+        this.canvasCtx.setLineDash([4, 4]);
+        this.canvasCtx.stroke();
+        this.canvasCtx.setLineDash([]);
 
         // Status text
         this.canvasCtx.font = '10px sans-serif';

@@ -262,7 +262,9 @@ export class City {
         const y = position.y;
         const z = position.z;
 
-        if (y < this.groundLevel + radius) {
+        // Ground collision - use a fixed minimum radius to avoid false crashes at large scale
+        const groundRadius = Math.min(radius, 5);
+        if (y < this.groundLevel + groundRadius) {
             return true;
         }
 

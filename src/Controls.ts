@@ -68,6 +68,26 @@ export class Controls {
         console.log(`Gesture mode: ${this.useGestures ? 'ON' : 'OFF'}`);
     }
 
+    /**
+     * Auto-enable gesture controls (called on game start)
+     */
+    public async autoEnableGestures(): Promise<boolean> {
+        if (this.gestureInitialized) {
+            this.useGestures = true;
+            this.gestureControls.setActive(true);
+            return true;
+        }
+
+        console.log('Auto-initializing gesture controls...');
+        const success = await this.gestureControls.initialize();
+        if (success) {
+            this.gestureInitialized = true;
+            this.useGestures = true;
+            this.gestureControls.setActive(true);
+        }
+        return success;
+    }
+
     public update(): InputState {
         // Get gesture input if active
         if (this.useGestures) {

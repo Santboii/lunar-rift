@@ -1,61 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lunar Rift - Moon Canyon Racing</title>
-    <link rel="stylesheet" href="/src/styles.css" />
-  </head>
-  <body>
-    <div id="game-container">
-      <canvas id="game-canvas"></canvas>
-      <div id="hud">
-        <div id="hud-left">
-          <div class="hud-item">
-            <span class="hud-label">SPEED</span>
-            <span id="speed-value" class="hud-value">0</span>
-            <span class="hud-unit">m/s</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">DISTANCE</span>
-            <span id="distance-value" class="hud-value">0</span>
-            <span class="hud-unit">m</span>
-          </div>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lunar Rift - Moon Canyon Racing</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="hud">
+      <div id="hud-left">
+        <div class="hud-item">
+          <span class="hud-label">SPEED</span>
+          <span id="speed-value" class="hud-value">0</span>
+          <span class="hud-unit">m/s</span>
         </div>
-        <div id="hud-right">
-          <div class="hud-item shields">
-            <span class="hud-label">SHIELDS</span>
-            <div id="shield-pips">
-              <span class="pip active"></span>
-              <span class="pip active"></span>
-              <span class="pip active"></span>
-            </div>
-          </div>
-          <div class="hud-item energy">
-            <span class="hud-label">ENERGY</span>
-            <div id="energy-bar">
-              <div id="energy-fill"></div>
-            </div>
-          </div>
+        <div class="hud-item">
+          <span class="hud-label">DISTANCE</span>
+          <span id="distance-value" class="hud-value">0</span>
+          <span class="hud-unit">m</span>
+        </div>
+        <div class="hud-item score">
+          <span class="hud-label">SCORE</span>
+          <span id="score-value" class="hud-value">0</span>
         </div>
       </div>
-      <div id="game-over" class="hidden">
-        <h1>GAME OVER</h1>
-        <p>Distance: <span id="final-distance">0</span>m</p>
-        <p class="hint">Press SPACE to restart</p>
-      </div>
-      <div id="start-screen">
-        <h1>LUNAR RIFT</h1>
-        <p class="subtitle">Navigate the crevasses of the Moon</p>
-        <div class="controls-hint">
-          <p><strong>WASD</strong> - Pitch & Yaw</p>
-          <p><strong>Q/E</strong> - Roll</p>
-          <p><strong>SHIFT</strong> - Boost</p>
-          <p><strong>SPACE</strong> - Brake</p>
+      <div id="hud-right">
+        <div class="hud-item energy">
+          <span class="hud-label">ENERGY</span>
+          <div id="energy-bar">
+            <div id="energy-fill"></div>
+          </div>
         </div>
-        <p class="start-hint">Press SPACE to start</p>
       </div>
     </div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+    <div id="game-over" class="hidden">
+      <h1>GAME OVER</h1>
+      <p class="final-score">Score: <span id="final-score">0</span></p>
+      <p>Distance: <span id="final-distance">0</span>m</p>
+      <p class="hint">Press SPACE to restart</p>
+    </div>
+    <div id="start-screen">
+      <h1>LUNAR RIFT</h1>
+      <p class="subtitle">Navigate the crevasses of the Moon</p>
+      <div class="controls-hint gesture-highlight">
+        <p class="gesture-title">✋ GESTURE CONTROLS</p>
+        <p>Move your <strong>hand</strong> to steer the ship</p>
+        <p><strong>Closed fist</strong> - Boost | <strong>Spread fingers</strong> - Brake</p>
+      </div>
+      <div class="controls-hint">
+        <p style="font-size: 12px; opacity: 0.7;">Keyboard: WASD to steer, Q/E roll, SHIFT boost, SPACE brake</p>
+      </div>
+      <p class="start-hint">Press SPACE to start</p>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
 </html>

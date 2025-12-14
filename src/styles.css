@@ -36,7 +36,8 @@ body {
   z-index: 10;
 }
 
-#hud-left, #hud-right {
+#hud-left,
+#hud-right {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -107,8 +108,15 @@ body {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* Energy Bar */
@@ -130,7 +138,8 @@ body {
 }
 
 /* Screens */
-#start-screen, #game-over {
+#start-screen,
+#game-over {
   position: absolute;
   top: 0;
   left: 0;
@@ -144,11 +153,12 @@ body {
   z-index: 100;
 }
 
-#start-screen h1, #game-over h1 {
+#start-screen h1,
+#game-over h1 {
   font-size: 72px;
   letter-spacing: 12px;
   color: #fff;
-  text-shadow: 
+  text-shadow:
     0 0 20px rgba(0, 200, 255, 0.8),
     0 0 40px rgba(0, 200, 255, 0.4);
   margin-bottom: 20px;
@@ -181,20 +191,41 @@ body {
   margin-right: 10px;
 }
 
-.start-hint, .hint {
+.controls-hint.gesture-highlight {
+  border-color: rgba(0, 255, 150, 0.5);
+  background: rgba(0, 50, 40, 0.6);
+  box-shadow: 0 0 20px rgba(0, 255, 150, 0.2);
+}
+
+.gesture-title {
+  font-size: 18px !important;
+  color: #0f8 !important;
+  font-weight: bold;
+  margin-bottom: 12px !important;
+}
+
+.start-hint,
+.hint {
   font-size: 16px;
   color: rgba(0, 200, 255, 0.8);
   animation: blink 1.5s ease-in-out infinite;
 }
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
 }
 
 #game-over h1 {
   color: #f44;
-  text-shadow: 
+  text-shadow:
     0 0 20px rgba(255, 50, 50, 0.8),
     0 0 40px rgba(255, 50, 50, 0.4);
 }

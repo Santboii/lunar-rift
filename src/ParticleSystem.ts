@@ -129,6 +129,27 @@ export class ParticleSystem {
     }
 
     /**
+     * Emit explosion particles in all directions
+     */
+    public emitExplosion(position: THREE.Vector3, count: number = 150): void {
+        for (let i = 0; i < count; i++) {
+            // Random direction in sphere
+            const direction = new THREE.Vector3(
+                Math.random() - 0.5,
+                Math.random() - 0.5,
+                Math.random() - 0.5
+            ).normalize();
+
+            this.emit(position, direction, 1, {
+                speed: 30 + Math.random() * 70,
+                spread: 0.2,
+                life: 0.8 + Math.random() * 0.8,
+                size: 2 + Math.random() * 4,
+            });
+        }
+    }
+
+    /**
      * Update all particles
      */
     public update(delta: number): void {

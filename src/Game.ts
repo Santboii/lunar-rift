@@ -7,6 +7,7 @@ import { City } from './City';
 import { Controls } from './Controls';
 import { HUD } from './HUD';
 import { ParticleSystem } from './ParticleSystem';
+import { CollectibleManager } from './Collectible';
 
 export type GameState = 'start' | 'playing' | 'gameover';
 
@@ -21,10 +22,13 @@ export class Game {
     private controls: Controls;
     private hud: HUD;
     private particles: ParticleSystem;
+    private collectibles: CollectibleManager;
 
     private state: GameState = 'start';
     private distance = 0;
+    private score = 0;
     private lastTime = 0;
+    private crashVelocity: THREE.Vector3 = new THREE.Vector3();
 
     private skyboxElements: THREE.Object3D[] = [];
     private stars: THREE.Points | null = null;
@@ -70,6 +74,7 @@ export class Game {
         this.controls = new Controls();
         this.hud = new HUD();
         this.particles = new ParticleSystem(this.scene);
+        this.collectibles = new CollectibleManager(this.scene);
 
         // Add to scene
         this.scene.add(this.ship.mesh);
@@ -393,25 +398,44 @@ export class Game {
         }
     }
 
-    private startGame(): void {
+    private async startGame(): Promise<void> {
         this.state = 'playing';
         this.distance = 0;
         this.hud.hideStartScreen();
         this.hud.reset();
+
+        // Auto-enable gesture controls
+        await this.controls.autoEnableGestures();
     }
 
-    private restartGame(): void {
+    private async restartGame(): Promise<void> {
         this.state = 'playing';
         this.distance = 0;
+        this.score = 0;
         this.ship.reset();
+        this.ship.resetScale();
         this.city.reset();
+        this.collectibles.reset();
         this.hud.hideGameOver();
         this.hud.reset();
+
+        // Re-enable gesture controls
+        await this.controls.autoEnableGestures();
     }
 
     private gameOver(): void {
         this.state = 'gameover';
-        this.hud.showGameOver(this.distance);
+
+        // Capture ship's current velocity for momentum during crash
+        this.crashVelocity.copy(this.ship.state.velocity);
+
+        // Emit explosion at ship position
+        this.particles.emitExplosion(this.ship.state.position.clone());
+
+        // Delay showing game over screen to let explosion be visible
+        setTimeout(() => {
+            this.hud.showGameOver(this.distance, this.score);
+        }, 1500);
     }
 
     private updateCamera(): void {
@@ -473,6 +497,21 @@ export class Game {
             // City doesn't need dynamic updates
             this.city.update(this.ship.state.position.z);
 
+            // Spawn and update collectibles
+            this.collectibles.spawnAhead(this.ship.state.position.z);
+            this.collectibles.update(time / 1000, this.ship.state.position.z);
+
+            // Check for orb collection
+            const shipRadius = 3 * this.ship.getScale();
+            const collected = this.collectibles.checkCollection(this.ship.state.position, shipRadius);
+            if (collected) {
+                // Collected an orb - grow the ship and add score!
+                this.ship.grow(collected.growth);
+                this.score += collected.score;
+                // Emit collection particles at the orb position
+                this.particles.emitExplosion(collected.position, 30);
+            }
+
             // Emit engine particles
             const engines = this.ship.getEnginePositions();
             const backward = this.ship.getBackwardDirection();
@@ -481,9 +520,9 @@ export class Game {
             // Update particles
             this.particles.update(delta);
 
-            // Check collision - instant death, no shields
-            const cityCollision = this.city.checkCollision(this.ship.state.position, 3);
-            const planetCollision = this.checkPlanetCollision(this.ship.state.position, 3);
+            // Check collision - instant death, scale affects collision radius
+            const cityCollision = this.city.checkCollision(this.ship.state.position, shipRadius);
+            const planetCollision = this.checkPlanetCollision(this.ship.state.position, shipRadius);
             if (cityCollision || planetCollision) {
                 console.log('CRASH! Game over.', cityCollision ? 'City' : 'Planet');
                 this.gameOver();
@@ -492,7 +531,7 @@ export class Game {
             // Update HUD
             this.hud.updateSpeed(this.ship.state.speed);
             this.hud.updateDistance(this.distance);
-            this.hud.updateShields(this.ship.state.shields);
+            this.hud.updateScore(this.score);
             this.hud.updateEnergy(this.ship.state.energy);
             this.hud.updateGestureMode(this.controls.isGestureModeActive());
 
@@ -500,6 +539,52 @@ export class Game {
             if (this.controls.isGestureModeActive()) {
                 this.hud.updateCenterSteering(input.yaw, input.pitch);
             }
+        }
+
+        // Continue updating particles during gameover so explosion is visible
+        if (this.state === 'gameover') {
+            this.particles.update(delta);
+
+            // Apply crash physics with momentum
+            // The velocity is in the ship's direction, scale it appropriately
+            const speed = this.crashVelocity.length();
+            if (speed > 5) {
+                // Continue moving with captured velocity
+                this.ship.mesh.position.addScaledVector(this.crashVelocity, delta);
+
+                // Apply gravity - falling
+                this.crashVelocity.y -= delta * 80;
+
+                // Slow down momentum with drag
+                this.crashVelocity.multiplyScalar(0.97);
+            }
+
+            // Ground collision - stop at y = -5 (slightly below street level)
+            const onGround = this.ship.mesh.position.y <= -5;
+            if (onGround) {
+                this.ship.mesh.position.y = -5;
+                this.crashVelocity.set(0, 0, 0);  // Full stop on ground
+            }
+
+            // Tumbling rotation only while falling
+            if (!onGround) {
+                this.ship.mesh.rotation.x += delta * 3;
+                this.ship.mesh.rotation.z += delta * 4;
+                this.ship.mesh.rotation.y += delta * 1.5;
+            }
+
+            // Darken ship materials
+            this.ship.mesh.traverse((child) => {
+                if (child instanceof THREE.Mesh && child.material) {
+                    const mat = child.material as THREE.MeshStandardMaterial;
+                    if (mat.color) {
+                        mat.color.multiplyScalar(0.96);
+                    }
+                    if (mat.emissive) {
+                        mat.emissiveIntensity *= 0.92;
+                    }
+                }
+            });
         }
 
         // Update skybox to follow camera

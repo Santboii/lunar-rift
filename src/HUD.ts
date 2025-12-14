@@ -1,6 +1,7 @@
 export class HUD {
     private speedElement: HTMLElement;
     private distanceElement: HTMLElement;
+    private scoreElement: HTMLElement;
     private shieldPips: NodeListOf<Element>;
     private energyFill: HTMLElement;
     private gameOverScreen: HTMLElement;
@@ -13,6 +14,7 @@ export class HUD {
     constructor() {
         this.speedElement = document.getElementById('speed-value')!;
         this.distanceElement = document.getElementById('distance-value')!;
+        this.scoreElement = document.getElementById('score-value')!;
         this.shieldPips = document.querySelectorAll('.pip');
         this.energyFill = document.getElementById('energy-fill')!;
         this.gameOverScreen = document.getElementById('game-over')!;
@@ -96,6 +98,16 @@ export class HUD {
         this.centerSteeringCtx.lineWidth = 2;
         this.centerSteeringCtx.stroke();
 
+        // Deadzone indicator (dashed inner circle) - proportional to actual deadzone
+        const deadzoneRadius = 18;  // ~0.25 * 35 * 2 scaled for this canvas
+        this.centerSteeringCtx.beginPath();
+        this.centerSteeringCtx.arc(cx, cy, deadzoneRadius, 0, 2 * Math.PI);
+        this.centerSteeringCtx.strokeStyle = 'rgba(255, 255, 100, 0.3)';
+        this.centerSteeringCtx.lineWidth = 1;
+        this.centerSteeringCtx.setLineDash([3, 3]);
+        this.centerSteeringCtx.stroke();
+        this.centerSteeringCtx.setLineDash([]);
+
         // Crosshair
         this.centerSteeringCtx.beginPath();
         this.centerSteeringCtx.moveTo(cx - 8, cy);
@@ -121,6 +133,10 @@ export class HUD {
 
     public updateDistance(distance: number): void {
         this.distanceElement.textContent = Math.round(distance).toString();
+    }
+
+    public updateScore(score: number): void {
+        this.scoreElement.textContent = score.toString();
     }
 
     public updateShields(shields: number): void {
@@ -151,8 +167,10 @@ export class HUD {
         }
     }
 
-    public showGameOver(distance: number): void {
+    public showGameOver(distance: number, score: number): void {
         this.finalDistanceElement.textContent = Math.round(distance).toString();
+        const finalScoreEl = document.getElementById('final-score');
+        if (finalScoreEl) finalScoreEl.textContent = score.toString();
         this.gameOverScreen.classList.remove('hidden');
     }
 
