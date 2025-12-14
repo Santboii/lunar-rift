@@ -1,5 +1,9 @@
 import './styles.css';
 import { Game } from './Game';
+import { inject } from '@vercel/analytics';
+
+// Initialize Vercel Web Analytics
+inject();
 
 // Initialize game when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
